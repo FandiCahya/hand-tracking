@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+
+models/*.task
+models/*.tflite
+
+music/*.mp3
+music/*.ogg
+music/*.wav
+music/*.flac
+
+sounds/*.mp3
+sounds/*.ogg
+sounds/*.wav
+sounds/*.flac
