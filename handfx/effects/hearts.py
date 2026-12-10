@@ -3,12 +3,20 @@
 import math
 import random
 
-from .common import PALETTE, draw_cute_heart, draw_sparkle
+from ..config import HEART_IMAGE
+from .common import PALETTE, HeartSprite, draw_cute_heart, draw_sparkle
 
 
 class Hearts:
     def __init__(self):
         self.particles = []
+        self.sprite = HeartSprite(HEART_IMAGE)
+
+    def _draw_heart(self, frame, x, y, size, fill, outline):
+        if self.sprite.ready:
+            self.sprite.draw(frame, x, y, size)
+        else:
+            draw_cute_heart(frame, x, y, size, fill, outline)
 
     def spawn(self, cx, cy, count, scale):
         for _ in range(count):
@@ -36,7 +44,7 @@ class Hearts:
             if p["life"] > 0:
                 s = p["size"] * min(1.0, p["life"] / 20)
                 if p["kind"] == "heart":
-                    draw_cute_heart(frame, p["x"], p["y"], s, p["fill"], p["outline"])
+                    self._draw_heart(frame, p["x"], p["y"], s, p["fill"], p["outline"])
                 else:
                     twinkle = 0.6 + 0.4 * math.sin(p["phase"] * 2)
                     color = (255, 255, 255) if int(p["phase"]) % 2 == 0 else (150, 240, 255)
@@ -49,7 +57,7 @@ class Hearts:
             pulse = 1 + 0.12 * math.sin(now * 9)
             size = 28 * scale * pulse               # sedang (awal 34)
             cy = by - 65 * scale                    # sedang (awal 75)
-            draw_cute_heart(frame, bx, cy, size, (203, 182, 255), (140, 100, 230))
+            self._draw_heart(frame, bx, cy, size, (203, 182, 255), (140, 100, 230))
             for k in range(2):                      # sebelumnya 3
                 a = now * 3 + k * 3.14
                 draw_sparkle(frame, bx + math.cos(a) * 55 * scale,

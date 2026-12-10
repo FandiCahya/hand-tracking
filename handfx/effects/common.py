@@ -52,6 +52,103 @@ def draw_cute_heart(img, cx, cy, size, fill, outline, face=True):
                     0, 0, 180, DARK, max(1, int(size / 18)), cv2.LINE_AA)
 
 
+# -------------------------------------------------- gambar hati custom ---
+def _cut_black_background(bgr, threshold=40, tolerance=28):
+    """Potong latar hitam di tepi gambar jadi transparan.
+
+    Latar dicari lewat flood fill dari pinggir gambar, jadi bagian gelap yang
+    berada di dalam bentuk hati (mis. rambut) tetap tidak ikut terpotong.
+    """
+    h, w = bgr.shape[:2]
+    gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+    dark = gray < threshold
+    flood = bgr.copy()
+    mask = np.zeros((h + 2, w + 2), np.uint8)
+    flags = 8 | cv2.FLOODFILL_FIXED_RANGE | (255 << 8)
+
+    def fill(x, y):
+        if dark[y, x] and mask[y + 1, x + 1] == 0:
+            cv2.floodFill(flood, mask, (x, y), (0, 0, 255),
+                          (tolerance,) * 3, (tolerance,) * 3, flags)
+
+    for x in range(0, w, 3):
+        for y in (0, h - 1):
+            fill(x, y)
+    for y in range(0, h, 3):
+        for x in (0, w - 1):
+            fill(x, y)
+
+    alpha = np.where(mask[1:-1, 1:-1] > 0, 0, 255).astype(np.uint8)
+    alpha = cv2.GaussianBlur(alpha, (3, 3), 0)  # tepi sedikit dilembutkan
+    return np.dstack([bgr, alpha])
+
+
+class HeartSprite:
+    """Gambar hati dari file, ditempel ke frame dengan alpha blending.
+
+    Ukuran hasil diperkecil sekali per ukuran lalu disimpan di cache supaya
+    tetap ringan walau ada banyak partikel hati di layar.
+    """
+
+    STEP = 4  # ukuran cache dibulatkan ke kelipatan ini (px)
+    BASE_SIZE = 256  # gambar dasar diperkecil dulu supaya resize berikutnya murah
+
+    def __init__(self, path):
+        self.rgba = None
+        self.cache = {}
+        try:
+            data = np.fromfile(path, dtype=np.uint8)
+            bgr = cv2.imdecode(data, cv2.IMREAD_COLOR)
+            if bgr is None:
+                raise ValueError("file tidak bisa dibaca")
+        except Exception as exc:
+            print(f"Gambar hati tidak bisa dimuat ({path}): {exc}")
+            return
+        rgba = _cut_black_background(bgr)
+        h, w = rgba.shape[:2]
+        if max(h, w) > self.BASE_SIZE:
+            f = self.BASE_SIZE / max(h, w)
+            rgba = cv2.resize(rgba, (max(4, int(w * f)), max(4, int(h * f))),
+                              interpolation=cv2.INTER_AREA)
+        self.rgba = rgba
+
+    @property
+    def ready(self):
+        return self.rgba is not None
+
+    def draw(self, img, cx, cy, size):
+        if self.rgba is None or size < 2:
+            return
+        h, w = img.shape[:2]
+        bh, bw = self.rgba.shape[:2]
+
+        out_h = max(4, int(round(size * 2)))
+        out_w = max(4, int(round(out_h * bw / bh)))
+        key = (max(4, int(round(out_w / self.STEP)) * self.STEP),
+               max(4, int(round(out_h / self.STEP)) * self.STEP))
+        sprite = self.cache.get(key)
+        if sprite is None:
+            small = cv2.resize(self.rgba, key, interpolation=cv2.INTER_AREA)
+            # simpan versi premultiplied (uint16) supaya blending-nya cepat
+            a = small[:, :, 3].astype(np.uint16)
+            sprite = np.empty(small.shape, dtype=np.uint16)
+            sprite[:, :, :3] = small[:, :, :3].astype(np.uint16) * a[:, :, None]
+            sprite[:, :, 3] = 255 - a
+            self.cache[key] = sprite
+
+        kw, kh = key
+        x0 = int(cx) - kw // 2
+        y0 = int(cy) - kh // 2
+        dx0, dy0 = max(0, x0), max(0, y0)
+        dx1, dy1 = min(w, x0 + kw), min(h, y0 + kh)
+        if dx1 <= dx0 or dy1 <= dy0:
+            return
+        part = sprite[dy0 - y0:dy1 - y0, dx0 - x0:dx1 - x0]
+        roi = img[dy0:dy1, dx0:dx1]
+        out = part[:, :, :3] + roi.astype(np.uint16) * part[:, :, 3:4]
+        roi[:] = (out >> 8).astype(np.uint8)
+
+
 def draw_sparkle(img, cx, cy, s, color):
     k = 0.28
     pts = np.array([[cx, cy - s], [cx + s * k, cy - s * k], [cx + s, cy],

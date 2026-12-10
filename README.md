@@ -22,6 +22,8 @@ handfx/
     magic_trail.py       # jejak garis ujung telunjuk
     rain.py              # efek hujan + petir
     disco.py             # efek disko + laser
+  assets/
+    heart_love.png       # gambar hati untuk efek love (bisa diganti)
 models/                  # model MediaPipe (otomatis diunduh)
 music/                   # taruh lagu di sini
 sounds/                  # efek suara gestur (opsional)
@@ -69,6 +71,18 @@ native **1280x720**.
 | Jempol & telunjuk membentuk love | Hati bertebaran |
 | Telunjuk + kelingking (metal) | Disko + laser |
 | Dua tangan membentuk love | Love dua tangan |
+
+## Gambar hati efek love
+
+Efek love memakai gambar `handfx/assets/heart_love.png`, bukan lagi hati
+pastel yang digambar kode. Untuk menggantinya:
+
+- Ganti file `handfx/assets/heart_love.png` dengan gambar hati lain.
+- Latar hitam di pinggir gambar otomatis dibuat transparan (cari bagian
+  gelap dari tepi gambar), jadi cukup pakai gambar dengan latar hitam polos.
+- Bentuk hati sebaiknya mengisi hampir seluruh gambar supaya hasilnya pas.
+- Kalau file gambar hilang, aplikasi tetap jalan dan kembali memakai hati
+  pastel bawaan.
 
 ## Kontrol keyboard saat berjalan
 

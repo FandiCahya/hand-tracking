@@ -13,6 +13,10 @@ SEG_MODEL = os.path.join(MODEL_DIR, "selfie_segmenter.tflite")
 MUSIC_DIR = os.path.join(BASE_DIR, "music")
 SOUND_DIR = os.path.join(BASE_DIR, "sounds")
 
+ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+# Gambar hati untuk efek love (latar hitam otomatis dibuat transparan).
+HEART_IMAGE = os.path.join(ASSET_DIR, "heart_love.png")
+
 MODEL_URLS = {
     HAND_MODEL: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
                 "hand_landmarker/float16/1/hand_landmarker.task",
