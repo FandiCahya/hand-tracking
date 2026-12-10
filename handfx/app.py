@@ -15,6 +15,7 @@ from .config import (
     HEART_MAX_PARTICLES,
     HEART_SPAWN_EVERY,
     HOLD_TIME,
+    MIRROR,
     PROCESS_WIDTH,
     SEG_MODEL,
     WIN,
@@ -81,7 +82,8 @@ class HandEffectsApp:
     # ------------------------------------------------------------ proses ---
     def process(self, raw):
         """Terima frame kamera mentah, kembalikan frame yang sudah diberi efek."""
-        raw = cv2.flip(raw, 1)  # mode cermin
+        if MIRROR:
+            raw = cv2.flip(raw, 1)  # mode cermin
         fh, fw = raw.shape[:2]
 
         # gambar kecil untuk deteksi (ringan), gambar besar untuk ditampilkan

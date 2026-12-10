@@ -96,6 +96,11 @@ pastel yang digambar kode. Untuk menggantinya:
 | `[` / `]` | volume turun / naik |
 | `q` | keluar |
 
+## Tampilan kamera
+
+Secara default gambar kamera **tidak dicerminkan**. Kalau mau tampil seperti
+cermin (kanan-kiri terbalik), ubah `MIRROR = True` di `handfx/config.py`.
+
 ## Musik
 
 - Taruh file `.mp3`, `.ogg`, `.wav`, atau `.flac` di folder `music/`.

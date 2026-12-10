@@ -28,6 +28,7 @@ MODEL_URLS = {
 DISPLAY_WIDTH = 640     # ukuran jendela (coba 1280 kalau mau lebih besar)
 PROCESS_WIDTH = 480     # lebar gambar untuk deteksi tangan (makin kecil makin ringan)
 HOLD_TIME = 0.10        # efek tetap aktif sebentar setelah gestur hilang
+MIRROR = False          # True kalau gambar kamera mau dibalik seperti cermin
 WIN = "Hand Effects"
 
 # --- pengaturan efek love (ubah di sini kalau mau lebih ramai / sepi) ---
